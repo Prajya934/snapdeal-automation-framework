@@ -2,6 +2,11 @@
 package com.prajwal.snapdeal.base;
 
 import java.time.Duration;
+import java.net.URI;
+import java.net.MalformedURLException;
+import java.util.Locale;
+
+import org.openqa.selenium.Capabilities;
 
 import org.openqa.selenium.WebDriver;
 
@@ -33,7 +38,19 @@ public class BaseTest {
     @BeforeMethod(alwaysRun = true)
     public void setUp() {
 
-        String browser = ConfigReader.getProperty("browser");
+        String browser = ConfigReader.getProperty("browser").toLowerCase(Locale.ROOT);
+
+        String executionMode = ConfigReader.getProperty("executionMode").toLowerCase(Locale.ROOT);
+
+        if (!executionMode.equals("local") && !executionMode.equals("grid")) {
+            throw new IllegalArgumentException("Unsupported execution mode: " + executionMode);
+        }
+
+        boolean grid = executionMode.equals("grid");
+
+        if (grid && !browser.equals("chrome") && !browser.equals("firefox")) {
+            throw new IllegalArgumentException("Configured Grid supports Chrome and Firefox only: " + browser);
+        }
 
         String baseUrl = ConfigReader.getProperty("baseUrl");
 
@@ -43,7 +60,7 @@ public class BaseTest {
 
         int explicitWait = ConfigReader.getIntProperty("explicitWait");
 
-        switch (browser.toLowerCase()) {
+        switch (browser) {
 
         case "chrome":
 
@@ -54,7 +71,7 @@ public class BaseTest {
                 chromeOptions.addArguments("--headless=new", "--window-size=1920,1080");
             }
 
-            DriverManager.setDriver(new ChromeDriver(chromeOptions));
+            DriverManager.setDriver(grid ? createRemoteDriver(chromeOptions) : new ChromeDriver(chromeOptions));
 
             break;
 
@@ -67,7 +84,7 @@ public class BaseTest {
                 firefoxOptions.addArguments("-headless");
             }
 
-            DriverManager.setDriver(new FirefoxDriver(firefoxOptions));
+            DriverManager.setDriver(grid ? createRemoteDriver(firefoxOptions) : new FirefoxDriver(firefoxOptions));
 
             break;
 
@@ -106,7 +123,15 @@ public class BaseTest {
 
         System.out.println("========================================");
 
+        System.out.println("Execution Mode: " + executionMode);
+
+        if (grid) {
+            System.out.println("Grid URL: " + ConfigReader.getProperty("gridUrl"));
+        }
+
         System.out.println("Browser: " + browser);
+
+        System.out.println("Browser Platform: " + ((RemoteWebDriver) driver).getCapabilities().getPlatformName());
 
         System.out.println("Actual Browser: " + ((RemoteWebDriver) driver).getCapabilities().getBrowserName());
 
@@ -123,6 +148,14 @@ public class BaseTest {
         System.out.println("Browser launched successfully!");
 
         System.out.println("========================================");
+    }
+
+    private WebDriver createRemoteDriver(Capabilities options) {
+        try {
+            return new RemoteWebDriver(URI.create(ConfigReader.getProperty("gridUrl")).toURL(), options);
+        } catch (MalformedURLException | IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid Selenium Grid URL", e);
+        }
     }
 
     // Return current thread's WebDriver
