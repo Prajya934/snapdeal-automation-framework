@@ -1,5 +1,5 @@
 # Maven build files
-target/
+/target/
 
 # Eclipse IDE files
 .classpath
@@ -8,9 +8,9 @@ target/
 .metadata/
 
 # Generated automation reports
-reports/
-screenshots/
-test-output/
+/reports/
+/screenshots/
+/test-output/
 
 # Logs and temporary files
 *.log
