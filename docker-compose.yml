@@ -1,0 +1,27 @@
+services:
+
+  selenium-hub:
+    image: selenium/hub:4.55.0-20261212
+    container_name: snapdeal-selenium-hub
+    ports:
+      - "127.0.0.1:4444:4444"
+
+  chrome:
+    image: selenium/node-chrome:4.55.0-20261212
+    container_name: snapdeal-chrome
+    shm_size: 2gb
+    depends_on:
+      - selenium-hub
+    environment:
+      SE_EVENT_BUS_HOST: selenium-hub
+      SE_NODE_MAX_SESSIONS: 1
+
+  firefox:
+    image: selenium/node-firefox:4.55.0-20261212
+    container_name: snapdeal-firefox
+    shm_size: 2gb
+    depends_on:
+      - selenium-hub
+    environment:
+      SE_EVENT_BUS_HOST: selenium-hub
+      SE_NODE_MAX_SESSIONS: 1
