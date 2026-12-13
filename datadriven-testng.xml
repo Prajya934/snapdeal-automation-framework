@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+
+<suite name="Snapdeal Data Driven Automation Suite" verbose="2">
+
+    <test name="Complete Data Driven Testing" preserve-order="true">
+
+        <classes>
+
+            <class name="com.prajwal.snapdeal.datadriven.ProductSearchDataDrivenTest"/>
+
+            <class name="com.prajwal.snapdeal.datadriven.PriceFilterDataDrivenTest"/>
+
+            <class name="com.prajwal.snapdeal.datadriven.ExcelSearchDataDrivenTest"/>
+
+            <class name="com.prajwal.snapdeal.datadriven.ExcelPriceFilterDataDrivenTest"/>
+
+        </classes>
+
+    </test>
+
+</suite>

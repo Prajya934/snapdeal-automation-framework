@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Snapdeal POM Automation Suite" verbose="2">
+
+
+
+
+    <test name="Complete POM Regression Testing" preserve-order="true">
+
+        <classes>
+
+            <class name="com.prajwal.snapdeal.pomtests.HomePagePOMTest"/>
+
+            <class name="com.prajwal.snapdeal.pomtests.SearchResultsPOMTest"/>
+
+            <class name="com.prajwal.snapdeal.pomtests.ProductPOMTest"/>
+
+            <class name="com.prajwal.snapdeal.pomtests.CartPOMTest"/>
+
+            <class name="com.prajwal.snapdeal.pomtests.LoginPOMTest"/>
+
+            <class name="com.prajwal.snapdeal.pomtests.CategoryPOMTest"/>
+
+            <class name="com.prajwal.snapdeal.pomtests.PriceFilterPOMTest"/>
+
+            <class name="com.prajwal.snapdeal.pomtests.NegativeSearchPOMTest"/>
+
+            <class name="com.prajwal.snapdeal.pomtests.DynamicScrollPOMTest"/>
+
+            <class name="com.prajwal.snapdeal.pomtests.EndToEndPOMTest"/>
+
+        </classes>
+
+    </test>
+
+</suite>

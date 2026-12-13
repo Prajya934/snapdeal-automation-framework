@@ -1,0 +1,25 @@
+
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+
+<suite name="Snapdeal Parallel Automation Suite"
+       parallel="classes"
+       thread-count="2"
+       verbose="2">
+
+    <listeners>
+        <listener class-name="com.prajwal.snapdeal.listeners.TestListener"/>
+    </listeners>
+
+    <test name="Parallel Homepage and Search Testing">
+
+        <classes>
+
+            <class name="com.prajwal.snapdeal.pomtests.HomePagePOMTest"/>
+
+            <class name="com.prajwal.snapdeal.pomtests.SearchResultsPOMTest"/>
+
+        </classes>
+
+    </test>
+
+</suite>

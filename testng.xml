@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+
+<suite name="Snapdeal Automation Suite" parallel="none">
+
+    <test name="Snapdeal Functional Testing">
+
+        <classes>
+
+            <class name="com.prajwal.snapdeal.testng.HomePageTest"/>
+
+            <class name="com.prajwal.snapdeal.testng.HomePageSoftAssertTest"/>
+
+            <class name="com.prajwal.snapdeal.testng.ProductSearchTest"/>
+
+            <class name="com.prajwal.snapdeal.testng.TestNGGroupsTest"/>
+
+        </classes>
+
+    </test>
+
+</suite>
