@@ -9,6 +9,8 @@ An independent QA engineering portfolio project by **Prajwal Gunjal**, demonstra
 ![TestNG](https://img.shields.io/badge/TestNG-7.11.0-blue)
 ![Cucumber](https://img.shields.io/badge/Cucumber-7.22.2-green)
 ![Maven](https://img.shields.io/badge/Build-Maven-red)
+![Jenkins](https://img.shields.io/badge/CI-Jenkins-D24939)
+![Docker](https://img.shields.io/badge/Docker-Selenium_Grid-2496ED)
 
 ## Technology stack
 
@@ -22,6 +24,9 @@ An independent QA engineering portfolio project by **Prajwal Gunjal**, demonstra
 | Extent Reports | 5.1.2 — HTML execution reports |
 | Maven / Surefire | Dependency management and test execution |
 | Git / GitHub | Source control |
+| Jenkins | 2.580.3 — parameterized CI pipeline |
+| Docker Compose | Browser container orchestration |
+| Selenium Grid | 4.55.0 — remote Chrome and Firefox nodes |
 
 ## Framework architecture
 
@@ -31,8 +36,12 @@ flowchart TD
     B --> C[Page Objects / Page Factory]
     B --> D[BaseTest / Cucumber Hooks]
     D --> E[DriverManager - ThreadLocal]
-    E --> F[Chrome / Edge / Firefox]
-    C --> F
+    E --> F[Local Chrome / Edge / Firefox]
+    E --> K[RemoteWebDriver / Selenium Hub]
+    K --> L[Docker Chrome and Firefox nodes]
+    C --> E
+    M[GitHub repository] --> N[Jenkins CI pipeline]
+    N --> A
     G[ConfigReader / config.properties] --> D
     H[Excel / DataProvider] --> B
     B --> I[TestListener / Cucumber plugins]
@@ -61,6 +70,8 @@ The framework separates test logic, locators, browser lifecycle, data and report
 - ThreadLocal WebDriver lifecycle; Chrome, Edge and Firefox selection; headless configuration
 - Class-level parallel execution and failure screenshots
 - Extent HTML reports and Cucumber HTML, JSON and JUnit XML output
+- Jenkins pipeline with selectable suites, execution mode and browser; archived reports and JUnit results
+- Docker Compose Selenium Grid and RemoteWebDriver support for Linux Chrome and Firefox sessions
 
 ## Project layout
 
@@ -86,6 +97,8 @@ testdata/TestData.xlsx
 pom.xml
 master-testng.xml
 parallel-testng.xml
+Jenkinsfile
+docker-compose.yml
 ```
 
 ## Getting started
@@ -124,6 +137,8 @@ headless=false
 maximizeWindow=true
 explicitWait=20
 browserCloseDelay=5000
+executionMode=local
+gridUrl=http://127.0.0.1:4444
 ```
 
 For example:
@@ -133,9 +148,47 @@ mvn test -Dtest=HomePagePOMTest -Dbrowser=edge
 mvn test -Dtest=HomePagePOMTest -Dbrowser=chrome -Dheadless=true
 ```
 
+## Docker and Selenium Grid
+
+Start Docker Desktop with Linux containers enabled, then run from the project root:
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+Open the [Grid dashboard](http://localhost:4444/ui/) and confirm Chrome and Firefox are registered. The hub is bound to loopback, and each browser node is configured with one session slot.
+
+```bash
+mvn test -Dtest=HomePagePOMTest -DexecutionMode=grid -Dbrowser=chrome
+mvn test -Dtest=HomePagePOMTest -DexecutionMode=grid -Dbrowser=firefox
+```
+
+Stop the project containers when finished:
+
+```bash
+docker compose down
+```
+
+Java and Maven run on the host; browser sessions run in Docker containers. This is not a containerized Java test runner.
+
+## Jenkins continuous integration
+
+The repository includes a [Jenkinsfile](Jenkinsfile) for a Windows Jenkins agent with Java, Git and a Maven installation named `Maven3`. Create a Pipeline job using Pipeline script from SCM, this public repository, branch `*/main` and script path `Jenkinsfile`.
+
+| Parameter | Options |
+| --- | --- |
+| TEST_SUITE | SMOKE (seven homepage/search checks), BDD, REGRESSION |
+| EXECUTION_MODE | local (default), grid |
+| BROWSER | chrome (default), firefox |
+
+Local mode uses headless execution. For Grid mode, start Docker Compose on the Jenkins host first. The pipeline checks Grid readiness, executes the selected Maven suite, archives reports and screenshots, and records Surefire JUnit XML results. With one session slot per browser, same-browser remote requests can queue.
+
+For local Jenkins, Poll SCM can be configured with `H/15 * * * *` to check for commits while Jenkins is running. An SCM-triggered run has not been independently confirmed. Jenkins is a local CI service; no production deployment is performed.
+
 ## Recorded execution results
 
-Historical development results from December 13–14, 2026 (not a fresh CI run):
+Historical development and CI results from December 13–14, 2026 (not a fresh CI run):
 
 | Suite | Executions | Passed | Failed | Skipped |
 | --- | ---: | ---: | ---: | ---: |
@@ -144,8 +197,12 @@ Historical development results from December 13–14, 2026 (not a fresh CI run):
 | Complete Cucumber BDD | 12 | 12 | 0 | 0 |
 | Parallel homepage and search suite | 7 | 7 | 0 | 0 |
 | Data-driven suite | 14 | 14 | 0 | 0 |
+| Jenkins #3 — headless parallel smoke | 7 | 7 | 0 | 0 |
+| Jenkins #4 — headless BDD | 12 | 12 | 0 | 0 |
+| Selenium Grid — Chrome on Linux | 3 | 3 | 0 | 0 |
+| Selenium Grid — Firefox on Linux | 3 | 3 | 0 | 0 |
 
-The original master run also reported a setup timeout; its skipped test passed on rerun. Counts across suites overlap and should not be added together as unique test cases. The combined BDD suite completed in 165.7 seconds of test execution; the parallel suite completed in 56.28 seconds. No sequential benchmark was performed.
+The original master run also reported a setup timeout; its skipped test passed on rerun. Counts across suites overlap and should not be added together as unique test cases. The combined BDD suite completed in 165.7 seconds of test execution; the parallel suite completed in 56.28 seconds. No sequential benchmark was performed. Jenkins #3 verified distinct concurrent worker threads and browser sessions, with 50.44 seconds of test execution. Jenkins #4 completed BDD in 132.2 seconds. Both archived reports successfully. Jenkins #5 and #6 also show successful status; #6 was reported as a Grid build, but its mode and test count are not independently verified in the shared console excerpt.
 
 ### Potential defects / observations
 
@@ -172,7 +229,7 @@ Repeated runs can overwrite reports with the same filename. Archive evidence sep
 
 ## Limitations and next steps
 
-The website is live and its content, stock, layout and response times can change independently of this project. Run responsibly with low concurrency; this is not a load testing framework. Cross-browser and headless smoke runs were recorded during development, though browser/mode identity is not independently verified in every shared log excerpt. The parallel suite passed, but thread IDs and overlap remain to be checked. CI/CD, Docker and Selenium Grid are planned extensions, not implemented capabilities claimed by this README.
+The website is live and its content, stock, layout and response times can change independently of this project. Run responsibly with low concurrency; this is not a load testing framework. Cross-browser and headless smoke runs were recorded during development, though browser/mode identity is not independently verified in every shared log excerpt. Jenkins #3 confirms independent concurrent sessions and headless Chrome; separate Grid runs confirm Linux Chrome and Firefox. Full regression across every browser is not claimed. The pipeline provides continuous integration and test reporting, not production delivery/deployment.
 
 ## Author
 
