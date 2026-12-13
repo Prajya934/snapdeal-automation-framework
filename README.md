@@ -227,6 +227,18 @@ Reports are generated locally and excluded from Git to keep the repository clean
 
 Repeated runs can overwrite reports with the same filename. Archive evidence separately when needed.
 
+### Verified execution screenshots
+
+[View all execution evidence](docs/evidence/README.md).
+
+| Jenkins smoke — 7/7 passed | Jenkins BDD — 12/12 passed |
+| --- | --- |
+| [![Extent report](docs/evidence/Jenkins-Extent-Report.webp)](docs/evidence/Jenkins-Extent-Report.webp) | [![Cucumber report](docs/evidence/Jenkins-Cucumber-Report.webp)](docs/evidence/Jenkins-Cucumber-Report.webp) |
+
+| Selenium Grid — registered Chrome and Firefox nodes | Jenkins build history |
+| --- | --- |
+| [![Selenium Grid](docs/evidence/Selenium-Grid-Dashboard.webp)](docs/evidence/Selenium-Grid-Dashboard.webp) | [![Jenkins history](docs/evidence/Jenkins-Build-History.webp)](docs/evidence/Jenkins-Build-History.webp) |
+
 ## Limitations and next steps
 
 The website is live and its content, stock, layout and response times can change independently of this project. Run responsibly with low concurrency; this is not a load testing framework. Cross-browser and headless smoke runs were recorded during development, though browser/mode identity is not independently verified in every shared log excerpt. Jenkins #3 confirms independent concurrent sessions and headless Chrome; separate Grid runs confirm Linux Chrome and Firefox. Full regression across every browser is not claimed. The pipeline provides continuous integration and test reporting, not production delivery/deployment.
